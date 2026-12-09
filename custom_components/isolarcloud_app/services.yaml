@@ -1,0 +1,32 @@
+refresh:
+  name: 刷新数据
+  description: 立即从 iSolarCloud 拉取最新数据。
+set_param:
+  name: 设置设备参数
+  description: 向逆变器等设备下发参数设置指令。
+  fields:
+    ps_key:
+      name: 设备 ps_key
+      description: 设备列表中的 ps_key，形如 1234567_1_1_1。
+      example: "1234567_1_1_1"
+      required: true
+      selector:
+        text:
+    params:
+      name: 参数列表
+      description: 要设置的参数数组。
+      required: true
+      example: '[{"point_id": "24", "value": "1000"}]'
+      selector:
+        object:
+start_self_check:
+  name: 一键自检
+  description: 对指定设备启动一键自检。
+  fields:
+    ps_key:
+      name: 设备 ps_key
+      description: 设备列表中的 ps_key，形如 1234567_1_1_1。
+      example: "1234567_1_1_1"
+      required: true
+      selector:
+        text:

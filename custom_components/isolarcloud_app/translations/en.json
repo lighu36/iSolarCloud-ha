@@ -1,0 +1,70 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "iSolarCloud Login",
+        "description": "Sign in with your iSolarCloud app account (same credentials as the mobile app).",
+        "data": {
+          "server": "Server",
+          "username": "Account (phone / email)",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid credentials, or the account is locked",
+      "cannot_connect": "Unable to reach the iSolarCloud server"
+    },
+    "abort": {
+      "already_configured": "This account is already configured"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Polling settings",
+        "data": {
+          "scan_interval": "Scan interval"
+        }
+      }
+    }
+  },
+  "services": {
+    "refresh": {
+      "name": "Refresh data",
+      "description": "Fetch the latest data from iSolarCloud immediately.",
+      "fields": {
+        "config_entry": {
+          "name": "Config entry",
+          "description": "Leave empty to refresh all accounts."
+        }
+      }
+    },
+    "set_param": {
+      "name": "Set device parameter",
+      "description": "Issue a parameter set command to a device.",
+      "fields": {
+        "ps_key": {
+          "name": "Device ps_key",
+          "description": "The ps_key from the device list, e.g. 1234567_1_1_1.",
+          "example": "1234567_1_1_1"
+        },
+        "params": {
+          "name": "Parameters",
+          "description": "Array of parameters, e.g. [{\"point_id\":\"24\",\"value\":\"1000\"}]."
+        }
+      }
+    },
+    "start_self_check": {
+      "name": "Start self-check",
+      "description": "Start a one-click self-check on a device.",
+      "fields": {
+        "ps_key": {
+          "name": "Device ps_key",
+          "description": "The ps_key from the device list, e.g. 1234567_1_1_1.",
+          "example": "1234567_1_1_1"
+        }
+      }
+    }
+  }
+}
