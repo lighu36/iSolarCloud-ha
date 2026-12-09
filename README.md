@@ -1,8 +1,14 @@
-# iSolarCloud-ha
+<p align="center">
+  <img src="custom_components/isolarcloud_app/brand/icon@2x.png" width="140" alt="iSolarCloud">
+</p>
 
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
-[![Version](https://img.shields.io/badge/version-0.2.0-blue.svg)](https://github.com/lighu36/iSolarCloud-ha/releases)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+<h1 align="center">iSolarCloud-ha</h1>
+
+<p align="center">
+  <a href="https://github.com/hacs/integration"><img src="https://img.shields.io/badge/HACS-Custom-orange.svg" alt="HACS"></a>
+  <a href="https://github.com/lighu36/iSolarCloud-ha/releases"><img src="https://img.shields.io/badge/version-0.2.0-blue.svg" alt="Version"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="License"></a>
+</p>
 
 阳光电源 **iSolarCloud（阳光云）** 电站接入 Home Assistant 的自定义集成。
 
