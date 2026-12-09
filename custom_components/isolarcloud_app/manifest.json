@@ -1,14 +1,14 @@
 {
   "domain": "isolarcloud_app",
   "name": "iSolarCloud (App)",
-  "version": "0.2.0",
-  "documentation": "https://github.com/lighu36/iSolarCloud-ha",
-  "issue_tracker": "https://github.com/lighu36/iSolarCloud-ha/issues",
-  "dependencies": [],
   "codeowners": [
     "@lighu36"
   ],
-  "requirements": [],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/lighu36/iSolarCloud-ha",
   "iot_class": "cloud_polling",
-  "config_flow": true
+  "issue_tracker": "https://github.com/lighu36/iSolarCloud-ha/issues",
+  "requirements": [],
+  "version": "0.2.0"
 }
