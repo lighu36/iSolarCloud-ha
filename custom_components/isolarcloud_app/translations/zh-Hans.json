@@ -51,7 +51,7 @@
         },
         "params": {
           "name": "参数列表",
-          "description": "要设置的参数数组，例如 [{\"point_id\":\"24\",\"value\":\"1000\"}]。"
+          "description": "参数数组，具体格式请参考 README。"
         }
       }
     },
