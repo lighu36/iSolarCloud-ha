@@ -51,7 +51,7 @@
         },
         "params": {
           "name": "Parameters",
-          "description": "Array of parameters, e.g. [{\"point_id\":\"24\",\"value\":\"1000\"}]."
+          "description": "Array of parameters. See the README for the exact format."
         }
       }
     },
