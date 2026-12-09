@@ -3,7 +3,7 @@
 # iSolarCloud-ha
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
-[![Version](https://img.shields.io/badge/version-0.2.0-blue.svg)](https://github.com/lighu36/iSolarCloud-ha/releases)
+[![Version](https://img.shields.io/badge/version-0.2.1-blue.svg)](https://github.com/lighu36/iSolarCloud-ha/releases)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 阳光电源 **iSolarCloud（阳光云）** 电站接入 Home Assistant 的自定义集成。
@@ -241,6 +241,25 @@ data:
 7. `x-sign-code` 网关不校验，填 `0` 或不发都可以
 8. `getPsOverviewCurveData` 的参数是**驼峰** `psId`/`dateType`/`dateId`，
    而其它接口是**下划线** `ps_id`/`date_type`/`date_id`，同一个 API 里两套命名，非常容易踩坑
+9. **子类漏写 `__init__` 会拖垮整个平台**：文本点位传感器 `ISolarCloudDeviceTextSensor`
+   直接继承基类却只传 7 个参数（基类需要 9 个），抛 `TypeError` 导致
+   `Failed to set up the isolarcloud_app sensor platform`，全部实体都不出现。
+   v0.2.1 起每个实体构造都用 `_safe_make()` 包了一层，单个实体出错只记日志并跳过，
+   不会再让整个平台挂掉
+
+## 更新日志
+
+### v0.2.1
+
+- **修复**：`ISolarCloudDeviceTextSensor` 缺少 `__init__`，参数个数与基类不匹配，
+  导致 sensor 平台初始化直接失败（`ConfigEntryError: Failed to set up the
+  isolarcloud_app sensor platform`），所有实体不可用
+- **加固**：实体构造统一走 `_safe_make()`，单个实体异常不再影响整个平台
+- 新增离线实体构造测试 `test_entities_offline.py`，覆盖纯光伏 / 带储能 / 无曲线三种场景
+
+### v0.2.0
+
+- 首个可用版本：电站级 + 设备级实体、能力自适应、功率曲线、服务调用
 
 ## 免责声明
 

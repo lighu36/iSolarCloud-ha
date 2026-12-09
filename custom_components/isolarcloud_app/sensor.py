@@ -67,6 +67,11 @@ async def async_setup_entry(
     coordinator = entry.runtime_data.coordinator
     entities: list[SensorEntity] = []
 
+    def add(entity) -> None:
+        """安全加入实体：单个失败只记日志，不影响整个平台。"""
+        if entity is not None:
+            entities.append(entity)
+
     plants = coordinator.data.get("plants") or {}
     for ps_id, plant in plants.items():
         ps_name = coordinator.plant_names.get(ps_id, f"电站 {ps_id}")
@@ -82,22 +87,20 @@ async def async_setup_entry(
         for point, (name, dev_class, state_class, scale, unit, need) in PLANT_POINT_DEFS.items():
             if not capability_ok(caps, need):
                 continue
-            entities.append(
-                ISolarCloudPointSensor(
-                    coordinator, device, ps_id, point, name, dev_class, state_class, scale, unit
-                )
-            )
+            add(_safe_make(
+                ISolarCloudPointSensor,
+                coordinator, device, ps_id, point, name, dev_class, state_class, scale, unit,
+            ))
 
         # ---- 标量实体 ----
         for field, (name, dev_class, state_class, scale, unit) in SCALAR_DEFS.items():
-            entities.append(
-                ISolarCloudScalarSensor(
-                    coordinator, device, ps_id, field, name, dev_class, state_class, scale, unit
-                )
-            )
+            add(_safe_make(
+                ISolarCloudScalarSensor,
+                coordinator, device, ps_id, field, name, dev_class, state_class, scale, unit,
+            ))
 
         # ---- 电站汇总状态 ----
-        entities.append(ISolarCloudPlantStatusSensor(coordinator, device, ps_id))
+        add(_safe_make(ISolarCloudPlantStatusSensor, coordinator, device, ps_id))
 
         # ---- 设备 ----
         for dev in (coordinator.data.get("devices") or {}).get(ps_id, []):
@@ -120,27 +123,35 @@ async def async_setup_entry(
                 serial_number=str(sn),
                 via_device=(DOMAIN, ps_id),
             )
-            entities.append(ISolarCloudDeviceSensor(coordinator, dev_info, ps_id, dev_id, dev))
+            add(_safe_make(ISolarCloudDeviceSensor, coordinator, dev_info, ps_id, dev_id, dev))
 
             # 设备实时点位
             ps_key = dev.get("ps_key")
-            if ps_key:
-                for pid, (name, dev_class, state_class, scale, unit) in DEVICE_POINT_DEFS.items():
-                    entities.append(
-                        ISolarCloudDevicePointSensor(
-                            coordinator, dev_info, ps_id, dev_id, ps_key,
-                            pid, name, dev_class, state_class, scale, unit,
-                        )
-                    )
-                for pid, name in DEVICE_TEXT_POINTS.items():
-                    entities.append(
-                        ISolarCloudDeviceTextSensor(
-                            coordinator, dev_info, ps_id, dev_id, ps_key, pid, name
-                        )
-                    )
+            if not ps_key:
+                continue
+            for pid, (name, dev_class, state_class, scale, unit) in DEVICE_POINT_DEFS.items():
+                add(_safe_make(
+                    ISolarCloudDevicePointSensor,
+                    coordinator, dev_info, ps_id, dev_id, ps_key,
+                    pid, name, dev_class, state_class, scale, unit,
+                ))
+            for pid, name in DEVICE_TEXT_POINTS.items():
+                add(_safe_make(
+                    ISolarCloudDeviceTextSensor,
+                    coordinator, dev_info, ps_id, dev_id, ps_key, pid, name,
+                ))
 
-    _LOGGER.debug("创建 %d 个 iSolarCloud 实体", len(entities))
+    _LOGGER.info("iSolarCloud: 创建 %d 个实体", len(entities))
     async_add_entities(entities)
+
+
+def _safe_make(factory, *args, **kwargs):
+    """构造单个实体，失败只记日志，不影响整个平台。"""
+    try:
+        return factory(*args, **kwargs)
+    except Exception:  # noqa: BLE001 - 单个实体失败不应拖垮整个平台
+        _LOGGER.exception("创建 %s 失败，已跳过", getattr(factory, "__name__", factory))
+        return None
 
 
 def _scaled(val: float | None, scale: float) -> float | None:
@@ -380,6 +391,11 @@ class ISolarCloudDevicePointSensor(_DevicePointBase):
 
 class ISolarCloudDeviceTextSensor(_DevicePointBase):
     """设备文本点位（如运行状态）。"""
+
+    def __init__(self, coordinator, device, ps_id, dev_id, ps_key, pid, name):
+        super().__init__(
+            coordinator, device, ps_id, dev_id, ps_key, pid, name, None, None
+        )
 
     def _sync(self) -> None:
         _, text = device_points_map(self._points())
